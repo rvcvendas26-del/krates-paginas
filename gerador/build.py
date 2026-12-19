@@ -1,0 +1,125 @@
+import os,json,html,shutil,datetime,math,zlib,urllib.parse as U
+from dados import S,ORD,QUEM,QPROD,FAQ,OPC
+from lugares import LUG
+AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(AQUI)
+HOST='uniformes.krates.com.br'; BASE=f'https://{HOST}/'; WA='5511995899456'
+HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat()
+e=html.escape; V='1'
+def wa(m): return f'https://wa.me/{WA}?text='+U.quote(m)
+def h(t): return zlib.crc32(t.encode())
+def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
+def corta(t,n=155): return t if len(t)<=n else t[:n].rsplit(' ',1)[0].rstrip(',.:;')+'...'
+ZAP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.4.9 1.4 1.9 2.3 1.3 1.1 2.4 1.5 2.7 1.7.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.4z"/></svg>'
+def bt(url,txt,c='bt'): return f'<a class="{c}" href="{e(url)}" rel="nofollow noopener" target="_blank">{ZAP}{e(txt)}</a>'
+def det(q,a,o=False): return f'<details{" open" if o else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>'
+PG=[]
+GEO=json.load(open(AQUI+'/geo.json')); G0=GEO['guarulhos']
+PT=[dict(x,g=GEO[x['s']]) for x in LUG]
+for x in PT: x['viz']=sorted((y for y in PT if y['s']!=x['s']),key=lambda y:km(x['g'],y['g']))[:8]
+def em_(x): return f"{x['p']} {x['n']}"
+def loc(x): return x['n'] if x['f']=='c' else f"{x['n']}, {'Guarulhos' if x['f']=='g' else 'São Paulo'}"
+
+def page(slug,title,desc,h1a,h1b,sub,prod,msg,corpo,trilha,area=None,dia='2026-12-19'):
+    url=BASE+(slug+'/' if slug else ''); p=S[prod] if prod else None; b=wa(msg); img=f'/img/{p["img"]}.webp' if p else '/img/polo.webp'
+    org={"@type":"Organization","name":"Krates","legalName":"RVC VENDAS LTDA","url":"https://krates.com.br/","telephone":"+55-11-99589-9456","address":{"@type":"PostalAddress","addressLocality":"Guarulhos","addressRegion":"SP","addressCountry":"BR"}}
+    ld=[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(trilha+[(h1a+(' '+h1b if h1b else ''),url)])]}]
+    if p:
+        ld.append({"@type":"Service","name":p['nome'],"serviceType":p['nome'],"url":url,"image":BASE.rstrip('/')+img,"description":desc,"areaServed":{"@type":"Place","name":area or 'Guarulhos e Grande São Paulo'},"provider":org})
+        ld.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in FAQ[prod]]})
+    else: ld.append(org)
+    foto=f'<div class="ft rv"><div class="bs"><svg class="rg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg><img src="{img}" width="600" height="600" alt="{e(p["nome"] if p else "Uniforme Krates")} com logo bordada" fetchpriority="high"></div><div class="cp c1"><i>✓</i>Prévia aprovada antes</div><div class="cp c2"><i>10</i>Bordadeira 10 agulhas</div></div>'
+    H=f'''<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F3F4F7">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Krates"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE.rstrip('/')+img}">
+<link rel="icon" href="/img/icon.png"><link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/k.css?v={V}"><script>document.documentElement.className='js'</script>
+<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld},ensure_ascii=False).replace("</","<\\/")}</script></head><body>
+<div class="bg" aria-hidden="true"></div>
+<nav class="nav"><a class="logo" href="https://krates.com.br/">KRAT<i>E</i>S</a><a class="lk2" href="https://krates.com.br/apresentacao">Apresentação</a>{bt(b,"Orçamento")}</nav>
+<main><header class="hero"><div class="w hg"><div><p class="eti rv"><b></b>Fábrica de uniformes em Guarulhos/SP</p><h1 class="rv"><span>{e(h1a)}</span>{f' <em>{e(h1b)}</em>' if h1b else ''}</h1><p class="sub rv">{e(sub)}</p><div class="rv">{bt(b,"Pedir orçamento no WhatsApp","bt big")}</div><div class="st rv"><div><b>3</b>peças já é pedido</div><div><b>5 dias</b>úteis para ficar pronto</div><div><b>NF</b>em todo pedido</div></div></div>{foto}</div></header>
+{corpo}
+<section class="fim"><div class="w rv"><h2>Vamos vestir <em>o seu time?</em></h2><p>Mande a logo da sua empresa e diga quantas peças. A gente monta a prévia para você ver como fica.</p>{bt(b,"Chamar no WhatsApp","bt big")}<p class="ob">Ou veja a <a href="https://krates.com.br/apresentacao">apresentação da Krates</a>.</p></div></section></main>
+<footer><div class="w"><a class="logo" href="https://krates.com.br/">KRAT<i>E</i>S</a><p>RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63</p><p>Fábrica em Guarulhos/SP<br>Envio para todo o Brasil</p><p><a href="/">Todas as páginas</a><br><a href="https://krates.com.br/">krates.com.br</a></p></div></footer>
+<div class="fx">{bt(b,"Pedir orçamento no WhatsApp")}</div><script src="/k.js?v={V}" defer></script></body></html>'''
+    d=ROOT+'/'+slug if slug else ROOT; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(H); PG.append((url,title,desc,dia))
+
+def pick(prod,msg):
+    return '<section class="sec"><div class="w"><div class="pk rv"><h2>Quantas peças <em>você precisa?</em></h2><p>Toque e a conversa já abre com o seu pedido escrito.</p><div class="op">'+''.join(f'<a href="{e(wa(msg+" "+o+"."))}" rel="nofollow noopener" target="_blank">{e(o)}{ZAP}</a>' for o in OPC)+'</div></div></div></section>'
+def kwsec(prod,em):
+    p=S[prod]; k=p['kw']; t=[x.format(em=em) for x in p['kt']]
+    return (f'<section class="sec"><div class="w"><div class="rv"><h2>{e(k[0])} <em>{e(em)}</em></h2><p class="sub">{e(t[0])}</p></div><div class="g3">'
+      +''.join(f'<div class="cd rv"><h3>{e(k[i])} {e(em)}</h3><p>{e(t[i])}</p></div>' for i in (1,2,3))+'</div></div></section>')
+PASSOS=[('Você chama no WhatsApp','Diga a peça, a quantidade e para quando.'),('Manda a logo','Foto ou print serve. A gente prepara a arte.'),('Aprova a prévia','Só produzimos depois do seu ok.'),('Recebe pronto','Em até 5 dias úteis. Retira em Guarulhos ou enviamos.')]
+def passos(): return '<section class="sec"><div class="w"><h2 class="rv">Do WhatsApp à <em>peça pronta</em></h2><div class="ps">'+''.join(f'<div class="rv"><i>{i+1}</i><b>{a}</b><p>{t}</p></div>' for i,(a,t) in enumerate(PASSOS))+'</div></div></section>'
+CONF='<section class="sec"><div class="w g3"><div class="cd rv"><h3>Sinal e restante na entrega</h3><p>Você paga um sinal para começar e o restante só quando o pedido está pronto.</p></div><div class="cd rv"><h3>Ficou diferente? A gente refaz</h3><p>Se a peça sair diferente da prévia aprovada, refazemos sem custo.</p></div><div class="cd rv"><h3>Empresa formal</h3><p>RVC VENDAS LTDA, CNPJ 66.927.529/0001-63. Nota fiscal em todo pedido.</p></div></div></section>'
+def faq(prod,extra=None):
+    it=([extra] if extra else [])+FAQ[prod]
+    return '<section class="sec"><div class="w mais"><h2 class="rv">Perguntas <em>frequentes</em></h2><div class="rv">'+''.join(det(q,a,i==0) for i,(q,a) in enumerate(it))+'</div></div></section>'
+def links(grupos): return ''.join(f'<section class="sec lks"><div class="w rv"><h2>{e(t)}</h2><div class="lk">'+''.join(f'<a href="/{s}/">{e(n)}</a>' for s,n in L)+'</div></div></section>' for t,L in grupos if L)
+def prods(em=''):
+    return '<section class="sec"><div class="w"><h2 class="rv">Tudo com <em>a sua marca</em></h2><div class="pr">'+''.join(f'<a class="rv" href="/{s}-guarulhos/"><img src="/img/{S[s]["img"]}.webp" width="300" height="300" alt="{e(S[s]["nome"])}" loading="lazy"><b>{e(S[s]["nome"])}</b></a>' for s in ORD)+'</div></div></section>'
+
+# --- fila: lugares mais perto de Guarulhos primeiro (bairros de Guarulhos, depois cidades e SP), um produto por vez
+PRI=['cumbica-guarulhos','bonsucesso-guarulhos','centro-guarulhos','pimentas-guarulhos','vila-galvao-guarulhos','taboao-guarulhos','macedo-guarulhos','maia-guarulhos','vila-augusta-guarulhos','sao-joao-guarulhos','cecap-guarulhos','porto-da-igreja-guarulhos','presidente-dutra-guarulhos','aracilia-guarulhos','agua-chata-guarulhos','itapegica-guarulhos','ponte-grande-guarulhos','gopouva-guarulhos','picanco-guarulhos','cocaia-guarulhos']
+ORDL=sorted(PT,key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 99,km(x['g'],G0)))
+FILA=[(x,s) for x in ORDL for s in ORD]
+RIT=json.load(open(AQUI+'/ritmo.json'))
+def agenda():
+    d=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]
+    while d<=hj and n<len(FILA):
+        q=[v for k,v in RIT if k<=d.isoformat()][-1]
+        for it in FILA[n:n+q]: r.append((it,d.isoformat()))
+        n+=q; d+=datetime.timedelta(days=1)
+    return r
+PUB=agenda(); NO={f"{s}-{x['s']}" for (x,s),_ in PUB}
+
+for f in os.listdir(ROOT):
+    if os.path.isdir(ROOT+'/'+f) and f not in('.git','.github','gerador','img'): shutil.rmtree(ROOT+'/'+f)
+
+def mapa(x,viz):
+    R=max(km(x['g'],y['g']) for y in viz[:6]) or 1; o=[]; box=[(38,44,62,56)]
+    for y in viz[:6]:
+        px=50+(y['g'][1]-x['g'][1])*101.9/R*36; py=50-(y['g'][0]-x['g'][0])*110.6/R*36
+        w=len(y['n'])*1.9+3; bx=(px,py-3,px+w,py+3)
+        if px+w>98: bx=(px-w,py-3,px,py+3)
+        if any(bx[0]<c[2] and bx[2]>c[0] and bx[1]<c[3] and bx[3]>c[1] for c in box): continue
+        box.append(bx); o.append(f'<span class="{"e" if bx[0]<px else ""}" style="--x:{px:.0f}%;--y:{py:.0f}%">{e(y["n"])}</span>')
+    return ''.join(o)
+MOD=['Atendemos {em}{sub}. As referências por ali são {ref}. ','Quem está {em}{sub} conhece bem {ref}. ','{N}{sub}: perto de {ref}. ']
+ENT={'g':'Como estamos em Guarulhos, você pode retirar na fábrica ou receber no seu endereço.','c':'Você recebe o pedido no seu endereço, ou retira na nossa fábrica em Guarulhos.','s':'Enviamos o pedido até você, ou você retira na nossa fábrica em Guarulhos, perto da Dutra.'}
+for (x,prod),dia in PUB:
+    p=S[prod]; slug=f"{prod}-{x['s']}"; H_=h(slug); em=em_(x); N=x['n']
+    sub={'c':'','g':', em Guarulhos','s':f", {'no' if x['z']=='Centro' else 'na Zona'} {x['z']} de São Paulo"}[x['f']]
+    txt=MOD[H_%3].format(em=em,sub=sub,ref=x['ref'],N=N)+QUEM[x['t']]+' '+ENT[x['f']]
+    viz=[y for y in x['viz']]
+    msg=f"{p['msg']}. Estou {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}."
+    corpo=pick(prod,msg)+kwsec(prod,em)
+    corpo+=f'<section class="sec"><div class="w zo rv"><div><h2>{e(p["nome"])} <em>{e(em)}</em></h2><p>{e(txt)}</p><p class="mut">Também atendemos {e(", ".join(y["n"] for y in viz[:4]))} e {e(viz[4]["n"])}.</p></div><div class="mp"><b>{e(N)}</b>'+mapa(x,viz)+'</div></div></section>'
+    corpo+=CONF+passos()+prods()+faq(prod,(f'Vocês atendem {em}?',f'Sim. A Krates atende {em} e toda a região. {ENT[x["f"]]}'))
+    per=[(f"{prod}-{y['s']}",y['n']) for y in viz if f"{prod}-{y['s']}" in NO]
+    out=[(f"{s}-{x['s']}",S[s]['nome']) for s in ORD if s!=prod and f"{s}-{x['s']}" in NO]
+    corpo+=links([(f'{p["nome"]} perto de você',per+[(f'{prod}-guarulhos','Guarulhos')]),(f'Outras peças {em}',out)])
+    t=f"{p['kw'][0].replace(' perto de mim','')} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | Krates"
+    d_=corta(f"{p['nome']} {em}{sub} com a logo da sua empresa. A partir de 3 peças, prévia antes, nota fiscal e pronto em até 5 dias úteis. Chame a Krates no WhatsApp.")
+    page(slug,t,d_,p['nome'],em,p['sub'],prod,msg,corpo,[('Krates',BASE),(p['nome']+' em Guarulhos',BASE+prod+'-guarulhos/')],loc(x),dia)
+
+for prod in ORD:
+    p=S[prod]; msg=f"{p['msg']}. Estou em Guarulhos."
+    bz=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='g']
+    bc=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='c']
+    bs=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='s']
+    corpo=pick(prod,msg)+kwsec(prod,'em Guarulhos')+CONF+passos()+prods()+faq(prod)
+    corpo+=links([(f'{p["nome"]} por bairro de Guarulhos',bz),(f'{p["nome"]} em outras cidades',bc),(f'{p["nome"]} em São Paulo',bs),('Outras peças',[(f'{s}-guarulhos',S[s]['nome']+' em Guarulhos') for s in ORD if s!=prod])])
+    page(f'{prod}-guarulhos',f"{p['kw'][0].replace(' perto de mim','')} em Guarulhos: a partir de 3 peças | Krates",corta(f"{p['nome']} em Guarulhos com a logo da sua empresa, feito na nossa fábrica. A partir de 3 peças, com prévia antes e nota fiscal. Peça no WhatsApp."),p['nome'],'em Guarulhos',p['sub'],prod,msg,corpo,[('Krates',BASE)],'Guarulhos')
+
+corpo=prods()+CONF+passos()+links([(S[s]['nome'],[(f'{s}-guarulhos','Guarulhos')]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s]) for s in ORD])
+page('','Uniformes bordados para empresas em Guarulhos | Krates','Krates: fábrica de uniformes em Guarulhos. Polo, camiseta, moletom e boné com a logo da sua empresa, a partir de 3 peças, com nota fiscal.','Uniformes bordados','para empresas','Polo, camiseta, moletom e boné com a logo da sua empresa. A partir de 3 peças, com prévia aprovada antes e nota fiscal.',None,'Olá, Krates! Quero orçamento de uniforme para a minha empresa.',corpo,[])
+
+for f in('archivo.woff2','k.css','k.js'): shutil.copy(AQUI+'/'+f,ROOT+'/'+f)
+open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
+open(ROOT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
+open(ROOT+'/CNAME','w').write(HOST+'\n')
+k=open(AQUI+'/indexnow.txt').read().strip(); open(ROOT+f'/{k}.txt','w').write(k)
+assert len({p[0] for p in PG})==len(PG)==len({p[1] for p in PG}),'repetido'
+NOVAS=[p[0] for p in PG if p[3]==HOJE]; json.dump(NOVAS,open(AQUI+'/novas.json','w'))
+print(len(PG),'paginas,',len(NOVAS),'novas hoje, faltam',len(FILA)-len(PUB))

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://uniformes.krates.com.br/sitemap.xml
