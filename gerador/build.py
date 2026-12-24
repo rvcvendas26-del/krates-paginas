@@ -8,7 +8,7 @@ for x in LUG2: x['s']=sl(x['n']); x['novo']=1
 AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(AQUI)
 HOST='uniformes.krates.com.br'; BASE=f'https://{HOST}/'; WA='5511995899456'
 HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat()
-e=html.escape; V='1'
+e=html.escape; V='2'
 def wa(m): return f'https://wa.me/{WA}?text='+U.quote(m)
 def h(t): return zlib.crc32(t.encode())
 def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
@@ -40,7 +40,7 @@ def page(slug,title,desc,h1a,h1b,sub,prod,msg,corpo,trilha,area=None,dia='2026-1
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld},ensure_ascii=False).replace("</","<\\/")}</script></head><body>
 <div class="bg" aria-hidden="true"></div>
 <nav class="nav"><a class="logo" href="https://krates.com.br/">KRAT<i>E</i>S</a><a class="lk2" href="https://krates.com.br/apresentacao">Apresentação</a>{bt(b,"Orçamento")}</nav>
-<main><header class="hero"><div class="w hg"><div><p class="eti rv"><b></b>Fábrica de uniformes em Guarulhos/SP</p><h1 class="rv"><span>{e(h1a)}</span>{f' <em>{e(h1b)}</em>' if h1b else ''}</h1><p class="sub rv">{e(sub)}</p><div class="rv">{bt(b,"Pedir orçamento no WhatsApp","bt big")}</div><div class="st rv"><div><b>3</b>peças já é pedido</div><div><b>5 dias</b>úteis para ficar pronto</div><div><b>NF</b>em todo pedido</div></div></div>{foto}</div></header>
+<main><header class="hero"><div class="w hg"><div><p class="eti rv"><b></b>Referência em camisetas personalizadas · Guarulhos/SP</p><h1 class="rv"><span>{e(h1a)}</span>{f' <em>{e(h1b)}</em>' if h1b else ''}</h1><p class="sub rv">{e(sub)}</p><p class="tec rv"><strong>Bordado, DTF e silk screen (serigrafia)</strong> na mesma fábrica: camiseta, polo, moletom e boné com a sua marca. <span>Bordado a partir de 3 peças · DTF e silk a partir de 5</span></p><div class="rv">{bt(b,"Pedir orçamento no WhatsApp","bt big")}</div><div class="st rv"><div><b>3</b>peças já é pedido</div><div><b>5 dias</b>úteis para ficar pronto</div><div><b>NF</b>em todo pedido</div></div></div>{foto}</div></header>
 {corpo}
 <section class="fim"><div class="w rv"><h2>Vamos vestir <em>o seu time?</em></h2><p>Mande a logo da sua empresa e diga quantas peças. A gente monta a prévia para você ver como fica.</p>{bt(b,"Chamar no WhatsApp","bt big")}<p class="ob">Ou veja a <a href="https://krates.com.br/apresentacao">apresentação da Krates</a>.</p></div></section></main>
 <footer><div class="w"><a class="logo" href="https://krates.com.br/">KRAT<i>E</i>S</a><p>RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63</p><p>Fábrica em Guarulhos/SP<br>Envio para todo o Brasil</p><p><a href="/">Todas as páginas</a><br><a href="https://krates.com.br/">krates.com.br</a></p></div></footer>
