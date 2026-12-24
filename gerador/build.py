@@ -1,6 +1,10 @@
 import os,json,html,shutil,datetime,math,zlib,urllib.parse as U
 from dados import S,ORD,QUEM,QPROD,FAQ,OPC
-from lugares import LUG
+from lugares import LUG,le,sl
+from dados2 import S2,ORD2,QPROD2,FAQ2,CID2
+S.update(S2); FAQ.update(FAQ2); QPROD.update(QPROD2); ORDA=ORD+ORD2
+LUG2=le(CID2,'c')
+for x in LUG2: x['s']=sl(x['n']); x['novo']=1
 AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(AQUI)
 HOST='uniformes.krates.com.br'; BASE=f'https://{HOST}/'; WA='5511995899456'
 HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat()
@@ -14,7 +18,7 @@ def bt(url,txt,c='bt'): return f'<a class="{c}" href="{e(url)}" rel="nofollow no
 def det(q,a,o=False): return f'<details{" open" if o else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>'
 PG=[]
 GEO=json.load(open(AQUI+'/geo.json')); G0=GEO['guarulhos']
-PT=[dict(x,g=GEO[x['s']]) for x in LUG]
+PT=[dict(x,g=GEO[x['s']]) for x in LUG+LUG2]
 for x in PT: x['viz']=sorted((y for y in PT if y['s']!=x['s']),key=lambda y:km(x['g'],y['g']))[:8]
 def em_(x): return f"{x['p']} {x['n']}"
 def loc(x): return x['n'] if x['f']=='c' else f"{x['n']}, {'Guarulhos' if x['f']=='g' else 'São Paulo'}"
@@ -61,8 +65,11 @@ def prods(em=''):
 
 # --- fila: lugares mais perto de Guarulhos primeiro (bairros de Guarulhos, depois cidades e SP), um produto por vez
 PRI=['cumbica-guarulhos','bonsucesso-guarulhos','centro-guarulhos','pimentas-guarulhos','vila-galvao-guarulhos','taboao-guarulhos','macedo-guarulhos','maia-guarulhos','vila-augusta-guarulhos','sao-joao-guarulhos','cecap-guarulhos','porto-da-igreja-guarulhos','presidente-dutra-guarulhos','aracilia-guarulhos','agua-chata-guarulhos','itapegica-guarulhos','ponte-grande-guarulhos','gopouva-guarulhos','picanco-guarulhos','cocaia-guarulhos']
-ORDL=sorted(PT,key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 99,km(x['g'],G0)))
+ORDL=sorted([x for x in PT if not x.get('novo')],key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 99,km(x['g'],G0)))
 FILA=[(x,s) for x in ORDL for s in ORD]
+# 24/12/2026: depois da fila antiga, cidades novas com todas as peças e depois as peças novas em todos os lugares
+NOVL=sorted([x for x in PT if x.get('novo')],key=lambda x:km(x['g'],G0))
+FILA+=[(x,s) for x in NOVL for s in ORDA]+[(x,s) for x in ORDL for s in ORD2]
 RIT=json.load(open(AQUI+'/ritmo.json'))
 def agenda():
     d=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]
@@ -97,22 +104,22 @@ for (x,prod),dia in PUB:
     corpo+=f'<section class="sec"><div class="w zo rv"><div><h2>{e(p["nome"])} <em>{e(em)}</em></h2><p>{e(txt)}</p><p class="mut">Também atendemos {e(", ".join(y["n"] for y in viz[:4]))} e {e(viz[4]["n"])}.</p></div><div class="mp"><b>{e(N)}</b>'+mapa(x,viz)+'</div></div></section>'
     corpo+=CONF+passos()+prods()+faq(prod,(f'Vocês atendem {em}?',f'Sim. A Krates atende {em} e toda a região. {ENT[x["f"]]}'))
     per=[(f"{prod}-{y['s']}",y['n']) for y in viz if f"{prod}-{y['s']}" in NO]
-    out=[(f"{s}-{x['s']}",S[s]['nome']) for s in ORD if s!=prod and f"{s}-{x['s']}" in NO]
+    out=[(f"{s}-{x['s']}",S[s]['nome']) for s in ORDA if s!=prod and f"{s}-{x['s']}" in NO]
     corpo+=links([(f'{p["nome"]} perto de você',per+[(f'{prod}-guarulhos','Guarulhos')]),(f'Outras peças {em}',out)])
     t=f"{p['kw'][0].replace(' perto de mim','')} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | Krates"
     d_=corta(f"{p['nome']} {em}{sub} com a logo da sua empresa. A partir de 3 peças, prévia antes, nota fiscal e pronto em até 5 dias úteis. Chame a Krates no WhatsApp.")
     page(slug,t,d_,p['nome'],em,p['sub'],prod,msg,corpo,[('Krates',BASE),(p['nome']+' em Guarulhos',BASE+prod+'-guarulhos/')],loc(x),dia)
 
-for prod in ORD:
+for prod in ORDA:
     p=S[prod]; msg=f"{p['msg']}. Estou em Guarulhos."
     bz=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='g']
     bc=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='c']
     bs=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='s']
     corpo=pick(prod,msg)+kwsec(prod,'em Guarulhos')+CONF+passos()+prods()+faq(prod)
-    corpo+=links([(f'{p["nome"]} por bairro de Guarulhos',bz),(f'{p["nome"]} em outras cidades',bc),(f'{p["nome"]} em São Paulo',bs),('Outras peças',[(f'{s}-guarulhos',S[s]['nome']+' em Guarulhos') for s in ORD if s!=prod])])
+    corpo+=links([(f'{p["nome"]} por bairro de Guarulhos',bz),(f'{p["nome"]} em outras cidades',bc),(f'{p["nome"]} em São Paulo',bs),('Outras peças',[(f'{s}-guarulhos',S[s]['nome']+' em Guarulhos') for s in ORDA if s!=prod])])
     page(f'{prod}-guarulhos',f"{p['kw'][0].replace(' perto de mim','')} em Guarulhos: a partir de 3 peças | Krates",corta(f"{p['nome']} em Guarulhos com a logo da sua empresa, feito na nossa fábrica. A partir de 3 peças, com prévia antes e nota fiscal. Peça no WhatsApp."),p['nome'],'em Guarulhos',p['sub'],prod,msg,corpo,[('Krates',BASE)],'Guarulhos')
 
-corpo=prods()+CONF+passos()+links([(S[s]['nome'],[(f'{s}-guarulhos','Guarulhos')]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s]) for s in ORD])
+corpo=prods()+CONF+passos()+links([(S[s]['nome'],[(f'{s}-guarulhos','Guarulhos')]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s][:40]) for s in ORDA])
 page('','Uniformes bordados para empresas em Guarulhos | Krates','Krates: fábrica de uniformes em Guarulhos. Polo, camiseta, moletom e boné com a logo da sua empresa, a partir de 3 peças, com nota fiscal.','Uniformes bordados','para empresas','Polo, camiseta, moletom e boné com a logo da sua empresa. A partir de 3 peças, com prévia aprovada antes e nota fiscal.',None,'Olá, Krates! Quero orçamento de uniforme para a minha empresa.',corpo,[])
 
 for f in('archivo.woff2','k.css','k.js'): shutil.copy(AQUI+'/'+f,ROOT+'/'+f)
