@@ -80,3 +80,32 @@ footer{padding:28px 0 110px;color:var(--mut);font-size:14px}footer .w{display:fl
 @keyframes su{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 
 .tec{margin:-8px 0 20px;max-width:58ch;font-size:15px;line-height:1.5;color:var(--ink);background:#fff;border:1px solid var(--ln);border-left:4px solid var(--g);border-radius:12px;padding:10px 14px}.tec strong{color:var(--g)}.tec span{display:block;margin-top:4px;font-size:13px;font-weight:700;color:var(--mut)}
+/* ===== tema 2027 (igual ao site krates.com.br): estúdio cinza, dourado, estrela persa ===== */
+:root{--ink:#0E0E10;--g:#1FA855;--g1:#3ddc7e;--bg:#E5E4E9;--bg2:#DAD9DF;--ln:rgba(14,14,16,.12);--mut:#5B5A61;--gd1:#A8742A;--gd2:#F2D489;--gd3:#C9973F;--gold:linear-gradient(100deg,var(--gd1) 0%,var(--gd3) 25%,var(--gd2) 45%,var(--gd3) 60%,var(--gd1) 80%,var(--gd3) 100%)}
+body{background:var(--bg);font-family:Archivo,system-ui,sans-serif}
+.bg{background:none}
+canvas.lat{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+h1,h2,h3{font-family:Unbounded,Archivo,sans-serif;letter-spacing:-.03em}
+h1 em,h2 em{background:var(--gold);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:kgold 6s linear infinite}
+@keyframes kgold{to{background-position:-200% 0}}
+.nav{top:12px;margin:12px auto 0;width:min(1160px,calc(100% - 20px));border-radius:999px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);padding:9px 8px 9px 20px;box-shadow:0 20px 50px -24px rgba(14,14,16,.35)}
+.logo{display:flex;align-items:center;gap:8px;font-family:Unbounded,sans-serif;font-weight:700;font-size:16px;letter-spacing:.14em}
+.logo img{height:28px;width:auto}
+.bt{background:var(--g);box-shadow:0 10px 30px -10px rgba(31,168,85,.7)}
+.eti{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.85);color:var(--ink)}
+.eti b{background:var(--gd3);animation:none;border-radius:2px;transform:rotate(45deg)}
+.cd,.pk,details,.mp{background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px}
+.ft .bs{border-radius:28px!important;overflow:hidden;background:var(--bg2);box-shadow:0 60px 90px -50px rgba(14,14,16,.6)}
+.ft .bs img{border-radius:28px}
+.rg{display:none}
+.cp{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.85)!important;backdrop-filter:blur(12px);color:var(--ink)!important}
+.cp i{background:var(--gold)!important;color:#fff!important}
+.fim{background:var(--ink)!important;color:#fff}.fim p{color:#b6b5bc}
+.fim h2 em{display:inline-block}
+.st b{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ps i{background:var(--ink)!important;color:var(--gd2)!important;font-style:normal}
+.lk a{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.85)!important}
+.op a{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important}
+.op a:hover{background:var(--ink)!important;color:#fff!important}
+footer{background:#070708!important;color:#8a8990}
+.pr img{border-radius:20px;background:var(--bg2)}

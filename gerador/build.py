@@ -2,13 +2,14 @@ import os,json,html,shutil,datetime,math,zlib,urllib.parse as U
 from dados import S,ORD,QUEM,QPROD,FAQ,OPC
 from lugares import LUG,le,sl
 from dados2 import S2,ORD2,QPROD2,FAQ2,CID2
+from dados3 import SEG,SEG_ORD,SEG_PROD
 S.update(S2); FAQ.update(FAQ2); QPROD.update(QPROD2); ORDA=ORD+ORD2
 LUG2=le(CID2,'c')
 for x in LUG2: x['s']=sl(x['n']); x['novo']=1
 AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(AQUI)
 HOST='uniformes.krates.com.br'; BASE=f'https://{HOST}/'; WA='5511995899456'
 HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat()
-e=html.escape; V='2'
+e=html.escape; V='3'
 def wa(m): return f'https://wa.me/{WA}?text='+U.quote(m)
 def h(t): return zlib.crc32(t.encode())
 def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
@@ -34,12 +35,12 @@ def page(slug,title,desc,h1a,h1b,sub,prod,msg,corpo,trilha,area=None,dia='2026-1
     foto=f'<div class="ft rv"><div class="bs"><svg class="rg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg><img src="{img}" width="600" height="600" alt="{e(p["nome"] if p else "Uniforme Krates")} com logo bordada" fetchpriority="high"></div><div class="cp c1"><i>✓</i>Prévia aprovada antes</div><div class="cp c2"><i>10</i>Bordadeira 10 agulhas</div></div>'
     H=f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#F3F4F7">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#E5E4E9">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Krates"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{BASE.rstrip('/')+img}">
-<link rel="icon" href="/img/icon.png"><link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/k.css?v={V}"><script>document.documentElement.className='js'</script>
+<link rel="icon" href="/img/icon.png"><link rel="preload" href="/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/k.css?v={V}"><script>document.documentElement.className='js'</script>
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld},ensure_ascii=False).replace("</","<\\/")}</script></head><body>
-<div class="bg" aria-hidden="true"></div>
-<nav class="nav"><a class="logo" href="https://krates.com.br/">KRAT<i>E</i>S</a><a class="lk2" href="https://krates.com.br/apresentacao">Apresentação</a>{bt(b,"Orçamento")}</nav>
+<div class="bg" aria-hidden="true"></div><canvas class="lat" aria-hidden="true"></canvas>
+<nav class="nav"><a class="logo" href="https://krates.com.br/"><img src="/img/k.png" alt="" width="26" height="28">KRATES</a><a class="lk2" href="https://krates.com.br/apresentacao">Apresentação</a>{bt(b,"Orçamento")}</nav>
 <main><header class="hero"><div class="w hg"><div><p class="eti rv"><b></b>Referência em camisetas personalizadas · Guarulhos/SP</p><h1 class="rv"><span>{e(h1a)}</span>{f' <em>{e(h1b)}</em>' if h1b else ''}</h1><p class="sub rv">{e(sub)}</p><p class="tec rv"><strong>Bordado, DTF e silk screen (serigrafia)</strong> na mesma fábrica: camiseta, polo, moletom e boné com a sua marca. <span>Bordado a partir de 3 peças · DTF e silk a partir de 5</span></p><div class="rv">{bt(b,"Pedir orçamento no WhatsApp","bt big")}</div><div class="st rv"><div><b>3</b>peças já é pedido</div><div><b>5 dias</b>úteis para ficar pronto</div><div><b>NF</b>em todo pedido</div></div></div>{foto}</div></header>
 {corpo}
 <section class="fim"><div class="w rv"><h2>Vamos vestir <em>o seu time?</em></h2><p>Mande a logo da sua empresa e diga quantas peças. A gente monta a prévia para você ver como fica.</p>{bt(b,"Chamar no WhatsApp","bt big")}<p class="ob">Ou veja a <a href="https://krates.com.br/apresentacao">apresentação da Krates</a>.</p></div></section></main>
@@ -70,6 +71,9 @@ FILA=[(x,s) for x in ORDL for s in ORD]
 # 24/12/2026: depois da fila antiga, cidades novas com todas as peças e depois as peças novas em todos os lugares
 NOVL=sorted([x for x in PT if x.get('novo')],key=lambda x:km(x['g'],G0))
 FILA+=[(x,s) for x in NOVL for s in ORDA]+[(x,s) for x in ORDL for s in ORD2]
+# 25/12/2026: paginas por segmento (peca + para quem + lugar), lugares mais perto primeiro
+TODL=sorted(ORDL+NOVL,key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 99,km(x['g'],G0)))
+FILA+=[(x,s,g) for x in TODL for g in SEG_ORD for s in SEG_PROD]
 RIT=json.load(open(AQUI+'/ritmo.json'))
 def agenda():
     d=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]
@@ -78,7 +82,7 @@ def agenda():
         for it in FILA[n:n+q]: r.append((it,d.isoformat()))
         n+=q; d+=datetime.timedelta(days=1)
     return r
-PUB=agenda(); NO={f"{s}-{x['s']}" for (x,s),_ in PUB}
+PUB=agenda(); PUBS=[(it,d) for it,d in PUB if len(it)==3]; PUB=[(it,d) for it,d in PUB if len(it)==2]; NO={f"{s}-{x['s']}" for (x,s),_ in PUB}; NOS={f"{s}-para-{g}-{x['s']}" for (x,s,g),_ in PUBS}
 
 for f in os.listdir(ROOT):
     if os.path.isdir(ROOT+'/'+f) and f not in('.git','.github','gerador','img'): shutil.rmtree(ROOT+'/'+f)
@@ -110,6 +114,25 @@ for (x,prod),dia in PUB:
     d_=corta(f"{p['nome']} {em}{sub} com a logo da sua empresa. A partir de 3 peças, prévia antes, nota fiscal e pronto em até 5 dias úteis. Chame a Krates no WhatsApp.")
     page(slug,t,d_,p['nome'],em,p['sub'],prod,msg,corpo,[('Krates',BASE),(p['nome']+' em Guarulhos',BASE+prod+'-guarulhos/')],loc(x),dia)
 
+for (x,prod,g),dia in PUBS:
+    p=S[prod]; sg=SEG[g]; slug=f"{prod}-para-{g}-{x['s']}"; H_=h(slug); em=em_(x); N=x['n']
+    sub={'c':'','g':', em Guarulhos','s':f", {'no' if x['z']=='Centro' else 'na Zona'} {x['z']} de São Paulo"}[x['f']]
+    msg=f"{p['msg']} {sg[1]}. Estou {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}."
+    ab=['{nome} {para} {em}{sub}: {ben}.','Para {segp} {em}{sub}, a Krates faz {nomel} com a logo bordada: {ben}.','{nome} {para}, feito na nossa fábrica em Guarulhos, para quem está {em}{sub}. Na prática, {ben}.'][H_%3]
+    t1=ab.format(nome=p['nome'],nomel=p['nome'].lower(),para=sg[1],em=em,sub=sub,ben=sg[2],segp=sg[0])
+    txt=MOD[(H_//3)%3].format(em=em,sub=sub,ref=x['ref'],N=N)+ENT[x['f']]
+    viz=[y for y in x['viz']]
+    corpo=pick(prod,msg)
+    corpo+=f'<section class="sec"><div class="w zo rv"><div><h2>{e(p["nome"])} <em>{e(sg[1])}</em></h2><p>{e(t1)}</p><p>{e(txt)}</p><p class="mut">Também atendemos {e(", ".join(y["n"] for y in viz[:4]))} e {e(viz[4]["n"])}.</p></div><div class="mp"><b>{e(N)}</b>'+mapa(x,viz)+'</div></div></section>'
+    corpo+=kwsec(prod,em)+CONF+passos()+prods()+faq(prod,(sg[3],sg[4]))
+    per=[(f"{prod}-para-{g}-{y['s']}",y['n']) for y in viz if f"{prod}-para-{g}-{y['s']}" in NOS]
+    out=[(f"{prod}-para-{g2}-{x['s']}",p['nome']+' '+SEG[g2][1]) for g2 in SEG_ORD if g2!=g and f"{prod}-para-{g2}-{x['s']}" in NOS][:10]
+    base=[(f"{prod}-{x['s']}",p['nome']+' '+em)] if f"{prod}-{x['s']}" in NO else []
+    corpo+=links([(f'{p["nome"]} {sg[1]} perto de você',per),(f'Outros segmentos {em}',base+out)])
+    t=f"{p['nome']} {sg[1]} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | Krates"
+    d_=corta(f"{p['nome']} {sg[1]} {em}{sub}: {sg[2]}. A partir de 3 peças, prévia antes, nota fiscal e pronto em até 5 dias úteis. Chame no WhatsApp.")
+    page(slug,t,d_,p['nome']+' '+sg[1],em,p['sub'],prod,msg,corpo,[('Krates',BASE),(p['nome']+' em Guarulhos',BASE+prod+'-guarulhos/')],loc(x),dia)
+
 for prod in ORDA:
     p=S[prod]; msg=f"{p['msg']}. Estou em Guarulhos."
     bz=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='g']
@@ -129,4 +152,4 @@ open(ROOT+'/CNAME','w').write(HOST+'\n')
 k=open(AQUI+'/indexnow.txt').read().strip(); open(ROOT+f'/{k}.txt','w').write(k)
 assert len({p[0] for p in PG})==len(PG)==len({p[1] for p in PG}),'repetido'
 NOVAS=[p[0] for p in PG if p[3]==HOJE]; json.dump(NOVAS,open(AQUI+'/novas.json','w'))
-print(len(PG),'paginas,',len(NOVAS),'novas hoje, faltam',len(FILA)-len(PUB))
+print(len(PG),'paginas,',len(NOVAS),'novas hoje, faltam',len(FILA)-len(PUB)-len(PUBS),'de',len(FILA))
