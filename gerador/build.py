@@ -9,7 +9,7 @@ for x in LUG2: x['s']=sl(x['n']); x['novo']=1
 AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(AQUI)
 HOST='uniformes.krates.com.br'; BASE=f'https://{HOST}/'; WA='5511995899456'
 HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat()
-e=html.escape; V='3'
+e=html.escape; V='4'
 def wa(m): return f'https://wa.me/{WA}?text='+U.quote(m)
 def h(t): return zlib.crc32(t.encode())
 def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
