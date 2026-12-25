@@ -109,3 +109,4 @@ h1 em,h2 em{background:var(--gold);background-size:200% 100%;-webkit-background-
 .op a:hover{background:var(--ink)!important;color:#fff!important}
 footer{background:#070708!important;color:#8a8990}
 .pr img{border-radius:20px;background:var(--bg2)}
+.ft .bs{border:1px solid rgba(255,255,255,.85)!important}
