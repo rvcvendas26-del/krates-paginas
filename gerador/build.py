@@ -3,6 +3,8 @@ from dados import S,ORD,QUEM,QPROD,FAQ,OPC
 from lugares import LUG,le,sl
 from dados2 import S2,ORD2,QPROD2,FAQ2,CID2
 from dados3 import SEG,SEG_ORD,SEG_PROD
+from dados4 import TP,KT2,SEGT,TIPON
+from dados5 import LOC
 S.update(S2); FAQ.update(FAQ2); QPROD.update(QPROD2); ORDA=ORD+ORD2
 LUG2=le(CID2,'c')
 for x in LUG2: x['s']=sl(x['n']); x['novo']=1
@@ -21,6 +23,10 @@ PG=[]
 GEO=json.load(open(AQUI+'/geo.json')); G0=GEO['guarulhos']
 PT=[dict(x,g=GEO[x['s']]) for x in LUG+LUG2]
 for x in PT: x['viz']=sorted((y for y in PT if y['s']!=x['s']),key=lambda y:km(x['g'],y['g']))[:8]
+def perto(r):
+    for a,b in (('os ','dos '),('as ','das '),('o ','do '),('a ','da ')):
+        if r.startswith(a): return 'perto '+b+r[len(a):]
+    return 'perto de '+r
 def em_(x): return f"{x['p']} {x['n']}"
 def loc(x): return x['n'] if x['f']=='c' else f"{x['n']}, {'Guarulhos' if x['f']=='g' else 'São Paulo'}"
 
@@ -50,15 +56,15 @@ def page(slug,title,desc,h1a,h1b,sub,prod,msg,corpo,trilha,area=None,dia='2026-1
 
 def pick(prod,msg):
     return '<section class="sec"><div class="w"><div class="pk rv"><h2>Quantas peças <em>você precisa?</em></h2><p>Toque e a conversa já abre com o seu pedido escrito.</p><div class="op">'+''.join(f'<a href="{e(wa(msg+" "+o+"."))}" rel="nofollow noopener" target="_blank">{e(o)}{ZAP}</a>' for o in OPC)+'</div></div></div></section>'
-def kwsec(prod,em):
-    p=S[prod]; k=p['kw']; t=[x.format(em=em) for x in p['kt']]
+def kwsec(prod,em,H_=0):
+    p=S[prod]; k=p['kw']; base=KT2[prod] if (H_%2 and prod in KT2) else p['kt']; t=[x.format(em=em) for x in base]
     return (f'<section class="sec"><div class="w"><div class="rv"><h2>{e(k[0])} <em>{e(em)}</em></h2><p class="sub">{e(t[0])}</p></div><div class="g3">'
       +''.join(f'<div class="cd rv"><h3>{e(k[i])} {e(em)}</h3><p>{e(t[i])}</p></div>' for i in (1,2,3))+'</div></div></section>')
 PASSOS=[('Você chama no WhatsApp','Diga a peça, a quantidade e para quando.'),('Manda a logo','Foto ou print serve. A gente prepara a arte.'),('Aprova a prévia','Só produzimos depois do seu ok.'),('Recebe pronto','Em até 5 dias úteis. Retira em Guarulhos ou enviamos.')]
 def passos(): return '<section class="sec"><div class="w"><h2 class="rv">Do WhatsApp à <em>peça pronta</em></h2><div class="ps">'+''.join(f'<div class="rv"><i>{i+1}</i><b>{a}</b><p>{t}</p></div>' for i,(a,t) in enumerate(PASSOS))+'</div></div></section>'
 CONF='<section class="sec"><div class="w g3"><div class="cd rv"><h3>Sinal e restante na entrega</h3><p>Você paga um sinal para começar e o restante só quando o pedido está pronto.</p></div><div class="cd rv"><h3>Ficou diferente? A gente refaz</h3><p>Se a peça sair diferente da prévia aprovada, refazemos sem custo.</p></div><div class="cd rv"><h3>Empresa formal</h3><p>RVC VENDAS LTDA, CNPJ 66.927.529/0001-63. Nota fiscal em todo pedido.</p></div></div></section>'
 def faq(prod,extra=None):
-    it=([extra] if extra else [])+FAQ[prod]
+    it=(extra if isinstance(extra,list) else [extra] if extra else [])+FAQ[prod]
     return '<section class="sec"><div class="w mais"><h2 class="rv">Perguntas <em>frequentes</em></h2><div class="rv">'+''.join(det(q,a,i==0) for i,(q,a) in enumerate(it))+'</div></div></section>'
 def links(grupos): return ''.join(f'<section class="sec lks"><div class="w rv"><h2>{e(t)}</h2><div class="lk">'+''.join(f'<a href="/{s}/">{e(n)}</a>' for s,n in L)+'</div></div></section>' for t,L in grupos if L)
 def prods(em=''):
@@ -96,17 +102,26 @@ def mapa(x,viz):
         if any(bx[0]<c[2] and bx[2]>c[0] and bx[1]<c[3] and bx[3]>c[1] for c in box): continue
         box.append(bx); o.append(f'<span class="{"e" if bx[0]<px else ""}" style="--x:{px:.0f}%;--y:{py:.0f}%">{e(y["n"])}</span>')
     return ''.join(o)
-MOD=['Atendemos {em}{sub}. As referências por ali são {ref}. ','Quem está {em}{sub} conhece bem {ref}. ','{N}{sub}: perto de {ref}. ']
+MOD=['Atendemos {em}{sub}. As referências por ali são {ref}. ','Quem está {em}{sub} conhece bem {ref}. ','{N}{sub}: {pref}. ']
 ENT={'g':'Como estamos em Guarulhos, você pode retirar na fábrica ou receber no seu endereço.','c':'Você recebe o pedido no seu endereço, ou retira na nossa fábrica em Guarulhos.','s':'Enviamos o pedido até você, ou você retira na nossa fábrica em Guarulhos, perto da Dutra.'}
 for (x,prod),dia in PUB:
     p=S[prod]; slug=f"{prod}-{x['s']}"; H_=h(slug); em=em_(x); N=x['n']
     sub={'c':'','g':', em Guarulhos','s':f", {'no' if x['z']=='Centro' else 'na Zona'} {x['z']} de São Paulo"}[x['f']]
-    txt=MOD[H_%3].format(em=em,sub=sub,ref=x['ref'],N=N)+QUEM[x['t']]+' '+ENT[x['f']]
+    lc=LOC.get(x['s'],''); txt=MOD[H_%3].format(em=em,sub=sub,ref=x['ref'],N=N,pref=perto(x['ref']))+(QUEM[x['t']] if not lc else '')+' '+ENT[x['f']]
     viz=[y for y in x['viz']]
     msg=f"{p['msg']}. Estou {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}."
-    corpo=pick(prod,msg)+kwsec(prod,em)
+    dk=km(x['g'],G0); dt=('fica no centro de Guarulhos' if dk<1.5 else f'fica a cerca de {dk:.0f} km do centro de Guarulhos')
+    tp=TP.get(prod,{}).get(x['t'],QUEM[x['t']]); sg=[SEG[g][0] for g in SEGT[x['t']]]
+    sgt=', '.join(sg[:-1])+' e '+sg[-1]
+    loc_=(f'<section class="sec"><div class="w rv"><h2>{e(p["nome"])} {e(em)}: <em>o que mais sai por aqui</em></h2>'
+      +(f'<p>{e(lc)}</p>' if lc else '')+f'<p>{e(tp)}</p><p>{e(N)} é {e(TIPON[x["t"]])} e {e(dt)}. {e(ENT[x["f"]])} O prazo é de até 5 dias úteis depois que você aprova a prévia.</p>'
+      f'<p class="mut">Por aqui, quem mais pede peças com a logo são {e(sgt)}. ' + [f'Para quem trabalha {perto(x["ref"])}, dá para combinar tudo pelo WhatsApp sem sair do lugar.',f'Se a sua empresa fica {perto(x["ref"])}, mande a logo e a quantidade que a gente responde com a prévia.',f'Atendemos {em} e os vizinhos {x["viz"][0]["n"]} e {x["viz"][1]["n"]}, com o mesmo prazo e as mesmas condições.'][(H_>>6)%3] + '</p></div></section>')
+    corpo=pick(prod,msg)+(loc_+kwsec(prod,em,H_>>3) if H_%2 else kwsec(prod,em,H_>>3)+loc_)
     corpo+=f'<section class="sec"><div class="w zo rv"><div><h2>{e(p["nome"])} <em>{e(em)}</em></h2><p>{e(txt)}</p><p class="mut">Também atendemos {e(", ".join(y["n"] for y in viz[:4]))} e {e(viz[4]["n"])}.</p></div><div class="mp"><b>{e(N)}</b>'+mapa(x,viz)+'</div></div></section>'
-    corpo+=CONF+passos()+prods()+faq(prod,(f'Vocês atendem {em}?',f'Sim. A Krates atende {em} e toda a região. {ENT[x["f"]]}'))
+    fq=[(f'Vocês atendem {em}?',f'Sim. A Krates atende {em} e toda a região. {ENT[x["f"]]}'),
+        (f'Qual a distância de {N} até a Krates?',f'{N} {dt}. Você pode retirar o pedido na nossa fábrica em Guarulhos ou receber no seu endereço.'),
+        (f'O que mais pedem de {p["nome"].lower()} {em}?',tp.split('. ')[0].rstrip('.')+'.')]
+    gq=FAQ[prod]; k_=H_%len(gq); corpo+=CONF+passos()+prods()+'<section class="sec"><div class="w mais"><h2 class="rv">Perguntas <em>frequentes</em></h2><div class="rv">'+''.join(det(q,a,i==0) for i,(q,a) in enumerate(fq+[gq[k_],gq[(k_+1)%len(gq)]]))+'</div></div></section>'
     per=[(f"{prod}-{y['s']}",y['n']) for y in viz if f"{prod}-{y['s']}" in NO]
     out=[(f"{s}-{x['s']}",S[s]['nome']) for s in ORDA if s!=prod and f"{s}-{x['s']}" in NO]
     corpo+=links([(f'{p["nome"]} perto de você',per+[(f'{prod}-guarulhos','Guarulhos')]),(f'Outras peças {em}',out)])
@@ -120,7 +135,7 @@ for (x,prod,g),dia in PUBS:
     msg=f"{p['msg']} {sg[1]}. Estou {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}."
     ab=['{nome} {para} {em}{sub}: {ben}.','Para {segp} {em}{sub}, a Krates faz {nomel} com a logo bordada: {ben}.','{nome} {para}, feito na nossa fábrica em Guarulhos, para quem está {em}{sub}. Na prática, {ben}.'][H_%3]
     t1=ab.format(nome=p['nome'],nomel=p['nome'].lower(),para=sg[1],em=em,sub=sub,ben=sg[2],segp=sg[0])
-    txt=MOD[(H_//3)%3].format(em=em,sub=sub,ref=x['ref'],N=N)+ENT[x['f']]
+    txt=MOD[(H_//3)%3].format(em=em,sub=sub,ref=x['ref'],N=N,pref=perto(x['ref']))+ENT[x['f']]
     viz=[y for y in x['viz']]
     corpo=pick(prod,msg)
     corpo+=f'<section class="sec"><div class="w zo rv"><div><h2>{e(p["nome"])} <em>{e(sg[1])}</em></h2><p>{e(t1)}</p><p>{e(txt)}</p><p class="mut">Também atendemos {e(", ".join(y["n"] for y in viz[:4]))} e {e(viz[4]["n"])}.</p></div><div class="mp"><b>{e(N)}</b>'+mapa(x,viz)+'</div></div></section>'
@@ -146,7 +161,7 @@ corpo=prods()+CONF+passos()+links([(S[s]['nome'],[(f'{s}-guarulhos','Guarulhos')
 page('','Uniformes bordados para empresas em Guarulhos | Krates','Krates: fábrica de uniformes em Guarulhos. Polo, camiseta, moletom e boné com a logo da sua empresa, a partir de 3 peças, com nota fiscal.','Uniformes bordados','para empresas','Polo, camiseta, moletom e boné com a logo da sua empresa. A partir de 3 peças, com prévia aprovada antes e nota fiscal.',None,'Olá, Krates! Quero orçamento de uniforme para a minha empresa.',corpo,[])
 
 for f in('archivo.woff2','k.css','k.js'): shutil.copy(AQUI+'/'+f,ROOT+'/'+f)
-open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
+open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{max(d,"2026-12-26")}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
 open(ROOT+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
 open(ROOT+'/CNAME','w').write(HOST+'\n')
 k=open(AQUI+'/indexnow.txt').read().strip(); open(ROOT+f'/{k}.txt','w').write(k)
