@@ -148,12 +148,22 @@ for (x,prod,g),dia in PUBS:
     d_=corta(f"{p['nome']} {sg[1]} {em}{sub}: {sg[2]}. A partir de 3 peças, prévia antes, nota fiscal e pronto em até 5 dias úteis. Chame no WhatsApp.")
     page(slug,t,d_,p['nome']+' '+sg[1],em,p['sub'],prod,msg,corpo,[('Krates',BASE),(p['nome']+' em Guarulhos',BASE+prod+'-guarulhos/')],loc(x),dia)
 
+MODELOS={'camiseta':[('Camiseta algodão','100% algodão, fio 30.1','P ao G3'),('Camiseta malha fria (PV)','67% poliéster e 33% viscose, não amassa','P ao G3'),('Camiseta dry fit','100% poliéster, seca rápido','P ao XG'),('Camiseta oversized','50% algodão e 50% poliéster, modelagem larga','P ao XG'),('Camiseta baby look','100% algodão, modelagem feminina','P ao XG'),('Camiseta manga longa','100% algodão','P ao GG'),('Regata','100% algodão','P ao GG'),('Camiseta infantil','100% algodão','2 a 16 anos')],
+'polo':[('Camisa polo piquet','50% algodão e 50% poliéster, masculina','P ao G3'),('Polo baby look','piquet 50% algodão e 50% poliéster, feminina','P ao XG')],
+'moletom':[('Moletom careca','50% algodão e 50% poliéster','P ao G3'),('Moletom canguru','com capuz e bolso, 50% algodão e 50% poliéster','P ao G3')],
+'bone':[('Boné dad hat','aba curva, algodão, ajuste com fivela','tamanho único'),('Boné trucker','frente estruturada e tela atrás','tamanho único')]}
+MODP={'uniforme-empresa':['polo','camiseta','moletom','bone'],'camiseta-personalizada':['camiseta'],'polo-bordada':['polo'],'bone-personalizado':['bone'],'moletom-personalizado':['moletom'],'bordado-de-logo':['polo','camiseta','moletom','bone'],'camiseta-bordada':['camiseta'],'camiseta-para-empresa':['camiseta','polo'],'uniforme-profissional':['polo','camiseta','moletom'],'camiseta-para-evento':['camiseta'],'camiseta-oversized-personalizada':['camiseta'],'uniforme-para-restaurante':['polo','camiseta','bone'],'bone-trucker-personalizado':['bone'],'estamparia-de-camisetas':['camiseta']}
+def modelos(prod):
+    L=[m for k in MODP.get(prod,[]) for m in MODELOS[k]]
+    if not L: return ''
+    return ('<section class="sec"><div class="w"><div class="rv"><h2>Modelos e <em>tecidos</em></h2><p class="sub">Todas as peças saem com a sua logo bordada (a partir de 3 peças) ou estampada em DTF ou silk (a partir de 5). Você escolhe a cor e recebe a prévia antes.</p></div><div class="g3">'
+      +''.join(f'<div class="cd rv"><h3>{e(n)}</h3><p>{e(t)}. Tamanhos: {e(z)}.</p></div>' for n,t,z in L)+'</div></div></section>')
 for prod in ORDA:
     p=S[prod]; msg=f"{p['msg']}. Estou em Guarulhos."
     bz=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='g']
     bc=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='c']
     bs=[(f"{prod}-{x['s']}",x['n']) for (x,s),_ in PUB if s==prod and x['f']=='s']
-    corpo=pick(prod,msg)+kwsec(prod,'em Guarulhos')+CONF+passos()+prods()+faq(prod)
+    corpo=pick(prod,msg)+kwsec(prod,'em Guarulhos')+modelos(prod)+CONF+passos()+prods()+faq(prod)
     corpo+=links([(f'{p["nome"]} por bairro de Guarulhos',bz),(f'{p["nome"]} em outras cidades',bc),(f'{p["nome"]} em São Paulo',bs),('Outras peças',[(f'{s}-guarulhos',S[s]['nome']+' em Guarulhos') for s in ORDA if s!=prod])])
     page(f'{prod}-guarulhos',f"{p['kw'][0].replace(' perto de mim','')} em Guarulhos: a partir de 3 peças | Krates",corta(f"{p['nome']} em Guarulhos com a logo da sua empresa, feito na nossa fábrica. A partir de 3 peças, com prévia antes e nota fiscal. Peça no WhatsApp."),p['nome'],'em Guarulhos',p['sub'],prod,msg,corpo,[('Krates',BASE)],'Guarulhos')
 
