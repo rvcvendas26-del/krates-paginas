@@ -80,6 +80,11 @@ FILA+=[(x,s) for x in NOVL for s in ORDA]+[(x,s) for x in ORDL for s in ORD2]
 # 25/12/2026: paginas por segmento (peca + para quem + lugar), lugares mais perto primeiro
 TODL=sorted(ORDL+NOVL,key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 99,km(x['g'],G0)))
 FILA+=[(x,s,g) for x in TODL for g in SEG_ORD for s in SEG_PROD]
+# 28/12/2026: o que ja foi publicado fica igual; o resto vai de Guarulhos para fora (todas as pecas e segmentos do lugar juntos), moletom por ultimo (verao)
+_FEITAS=820
+_RANK={x['s']:i for i,x in enumerate(TODL)}
+_RUIM={('uniforme-empresa','empresa'),('uniforme-empresa','familia'),('uniforme-empresa','formatura')}
+FILA=FILA[:_FEITAS]+sorted([it for it in FILA[_FEITAS:] if not(len(it)==3 and (it[1],it[2]) in _RUIM)],key=lambda it:(it[1]=='moletom-personalizado',_RANK.get(it[0]['s'],9999),len(it)))
 RIT=json.load(open(AQUI+'/ritmo.json'))
 def agenda():
     d=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]
