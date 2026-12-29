@@ -96,7 +96,7 @@ def agenda():
 PUB=agenda(); PUBS=[(it,d) for it,d in PUB if len(it)==3]; PUB=[(it,d) for it,d in PUB if len(it)==2]; NO={f"{s}-{x['s']}" for (x,s),_ in PUB}; NOS={f"{s}-para-{g}-{x['s']}" for (x,s,g),_ in PUBS}
 
 for f in os.listdir(ROOT):
-    if os.path.isdir(ROOT+'/'+f) and f not in('.git','.github','gerador','img'): shutil.rmtree(ROOT+'/'+f)
+    if os.path.isdir(ROOT+'/'+f) and f not in('.git','.github','gerador','img','p'): shutil.rmtree(ROOT+'/'+f)
 
 def mapa(x,viz):
     R=max(km(x['g'],y['g']) for y in viz[:6]) or 1; o=[]; box=[(38,44,62,56)]
