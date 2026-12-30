@@ -110,3 +110,11 @@ h1 em,h2 em{background:var(--gold);background-size:200% 100%;-webkit-background-
 footer{background:#070708!important;color:#8a8990}
 .pr img{border-radius:20px;background:var(--bg2)}
 .ft .bs{border:1px solid rgba(255,255,255,.85)!important}
+/* 30/12/2026: fotos reais da produção, passos em 5 e botão depois dos passos */
+.ps.p5{grid-template-columns:repeat(5,1fr)}
+.cta2{margin-top:22px;text-align:center}
+.fo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.fo figure{background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.8);border-radius:22px;padding:10px;overflow:hidden}
+.fo img{aspect-ratio:4/5;object-fit:cover;width:100%;border-radius:16px;background:var(--bg2)}
+.fo figcaption{font-size:13px;color:var(--mut);padding:8px 4px 2px;line-height:1.35}
+@media(max-width:900px){.ps.p5{grid-template-columns:1fr 1fr}.fo{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fo figure{padding:6px;border-radius:16px}.fo figcaption{display:none}}
